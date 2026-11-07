@@ -2,7 +2,7 @@
 # htop configuration file
 ################################################################################
 
-htop_version=3.2.1
+htop_version=3.5.3
 config_reader_min_version=3
 
 fields=0 3 18 46 47 38 39 40 114 111 49 6 48 2 1
@@ -22,6 +22,7 @@ header_layout=two_50_50
 header_margin=0
 hide_function_bar=0
 hide_kernel_threads=1
+hide_running_in_container=0
 hide_userland_threads=1
 highlight_base_name=1
 highlight_changes=0
@@ -30,8 +31,11 @@ highlight_deleted_exe=1
 highlight_megabytes=1
 highlight_threads=1
 screen_tabs=1
+shadow_distribution_path_prefix=0
 shadow_other_users=0
+show_cached_memory=1
 show_cpu_frequency=0
+show_cpu_smt_labels=0
 show_cpu_temperature=1
 show_cpu_usage=1
 show_merged_command=0
@@ -39,11 +43,12 @@ show_program_path=1
 show_thread_names=0
 sort_direction=-1
 sort_key=46
+sticky_follow=1
 strip_exe_from_cmdline=1
 tree_sort_direction=1
 tree_sort_key=0
 tree_view=0
-tree_view_always_by_pid=0
+tree_view_always_by_pid=1
 update_process_names=1
 
 ########################################
@@ -59,19 +64,21 @@ screen:Main=PID PPID NICE PERCENT_CPU PERCENT_MEM M_VIRT M_RESIDENT M_SHARE IO_P
 .all_branches_collapsed=0
 .sort_direction=-1
 .sort_key=PERCENT_CPU
+.stable_tree_view=2
 .tree_sort_direction=1
 .tree_sort_key=PID
 .tree_view=0
-.tree_view_always_by_pid=0
+.tree_view_always_by_pid=1
 
 screen:I/O=PID PPID NICE IO_PRIORITY IO_RATE IO_READ_RATE IO_WRITE_RATE RBYTES WBYTES CNCLWB RCHAR WCHAR SYSCR SYSCW TIME TTY USER STATE Command
 .all_branches_collapsed=0
 .sort_direction=-1
 .sort_key=IO_RATE
+.stable_tree_view=2
 .tree_sort_direction=1
 .tree_sort_key=PID
 .tree_view=0
-.tree_view_always_by_pid=0
+.tree_view_always_by_pid=1
 
 ################################################################################
 # end of file
