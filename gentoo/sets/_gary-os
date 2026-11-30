@@ -352,6 +352,7 @@ virtual/perl-Time-Local
 dev-lang/python
 #>>> dev-lang/rust			# gentoo required -- source
 net-libs/nodejs
+sys-apps/pnpm-bin
 
 app-misc/jq
 app-misc/yq

@@ -26,6 +26,7 @@ dev-haskell/*				~amd64		# gentoo required
 dev-lang/ghc				~amd64		# gentoo required
 
 dev-lang/python				~amd64		# gentoo required -- version
+sys-apps/pnpm-bin			~amd64		# gentoo required
 
 net-wireless/bluez-tools		~amd64		# gentoo required
 
