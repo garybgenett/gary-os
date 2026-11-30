@@ -146,6 +146,7 @@ sys-libs/pam
 net-firewall/arptables
 net-firewall/ebtables
 net-firewall/iptables
+net-firewall/nftables
 net-misc/bridge-utils
 net-misc/dhcpcd
 net-misc/iputils
@@ -230,6 +231,8 @@ sys-apps/memtester
 ########################################
 # utilities
 
+dev-debug/dtrace
+dev-debug/ltrace
 dev-debug/strace			#{rootfs}
 
 sys-apps/hdparm

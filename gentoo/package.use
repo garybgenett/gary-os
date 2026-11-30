@@ -63,6 +63,8 @@ sys-libs/zlib				minizip		# gentoo required
 
 ########################################
 
+sys-process/tini			static		# gentoo required
+
 dev-libs/lzo				static-libs	# gentoo required
 sys-apps/attr				static-libs	# gentoo required
 sys-libs/libcap				static-libs	# gentoo required

@@ -138,6 +138,7 @@ sys-libs/pam
 net-firewall/arptables
 net-firewall/ebtables
 net-firewall/iptables
+net-firewall/nftables
 net-misc/bridge-utils
 net-misc/dhcpcd
 net-misc/iputils
@@ -302,6 +303,7 @@ sys-apps/memtester
 sci-mathematics/calc
 sys-devel/bc
 
+dev-debug/dtrace
 dev-debug/ltrace
 dev-debug/strace
 dev-util/sysprof
@@ -378,6 +380,8 @@ net-vpn/tor
 
 sci-calculators/qalculate-gtk
 
+app-containers/docker
+app-containers/docker-cli
 app-containers/lxc
 app-emulation/libvirt
 app-emulation/qemu

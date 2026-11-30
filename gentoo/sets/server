@@ -132,6 +132,7 @@ dev-vcs/git
 
 sys-devel/bc
 
+dev-debug/dtrace
 dev-debug/ltrace
 dev-debug/strace
 
