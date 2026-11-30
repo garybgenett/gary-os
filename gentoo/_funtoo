@@ -27,4 +27,7 @@ df89eded9e945cccfcfe3bc2c4e7b07e49d176c6
 b25521e5edcc1b94475f9251b491e641b0e5896b
 
 #>>> gentoo (update)
-b25521e5edcc1b94475f9251b491e641b0e5896b
+
+# 2026-11-30 17:22:30 +0000 d732f6b656b2f81c0b3c2e13268d22af1a4cd405 sys-libs/libunwind: don't default-enable USE=doc
+d732f6b656b2f81c0b3c2e13268d22af1a4cd405
+
