@@ -22,6 +22,7 @@
 >=virtual/jdk-22			# gentoo required -- version
 
 >=dev-lang/python-3.14			# gentoo required -- version
+>=net-libs/nodejs-25			# gentoo required -- version
 
 >=dev-lang/rust-1.95			# gentoo required -- version
 >=dev-lang/rust-bin-1.95		# gentoo required -- version
