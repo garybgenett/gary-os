@@ -268,7 +268,7 @@ net-misc/whois
 
 net-dns/bind
 net-ftp/tftp-hpa			#{rootfs}
-net-misc/ntp
+net-misc/ntpsec
 net-vpn/openvpn
 
 ########################################

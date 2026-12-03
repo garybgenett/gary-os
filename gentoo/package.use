@@ -117,7 +117,7 @@ app-emulation/virt-viewer		-libvirt spice vnc
 app-emulation/wine-vanilla		-faudio -gecko -gstreamer -lcms -realtime -v4l
 app-misc/jq				oniguruma
 app-misc/remind				tk
-app-office/libreoffice			java
+app-office/libreoffice			base java
 dev-libs/openssl			rfc3779
 dev-vcs/git				tk
 mail-client/mutt			-tokyocabinet gpg hcache sasl sidebar smime smtp

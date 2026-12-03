@@ -24,8 +24,8 @@
 >=dev-lang/python-3.14			# gentoo required -- version
 >=net-libs/nodejs-25			# gentoo required -- version
 
->=dev-lang/rust-1.95			# gentoo required -- version
->=dev-lang/rust-bin-1.95		# gentoo required -- version
+>=dev-lang/rust-1.100			# gentoo required -- version
+>=dev-lang/rust-bin-1.100		# gentoo required -- version
 
 ########################################
 # programs
@@ -44,8 +44,8 @@ games-misc/fortune-mod-scriptures
 >=app-text/docbook-xml-dtd-4.6		# gentoo required -- version
 >=dev-qt/qtbase-7			# gentoo required -- version
 >=gui-libs/gtk-5			# gentoo required -- version
->=llvm-core/clang-23			# gentoo required -- version
->=llvm-core/llvm-23			# gentoo required -- version
+>=llvm-core/clang-24			# gentoo required -- version
+>=llvm-core/llvm-24			# gentoo required -- version
 >=media-libs/libprojectm-4		# gentoo required -- version
 >=x11-libs/gtk+-4			# gentoo required -- version
 

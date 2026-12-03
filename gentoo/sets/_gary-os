@@ -439,7 +439,7 @@ net-ftp/proftpd
 net-ftp/tftp-hpa
 net-mail/dovecot
 net-misc/dhcp
-net-misc/ntp
+net-misc/ntpsec
 net-vpn/openvpn
 net-wireless/hostapd
 
