@@ -3,30 +3,33 @@
 
 EAPI=8
 
-FIREFOX_PATCHSET="firefox-140esr-patches-13.tar.xz"
+FIREFOX_PATCHSET="firefox-153esr-patches-05.tar.xz"
 
-LLVM_COMPAT=( 20 21 )
+LLVM_COMPAT=( 22 23 )
 
 # This will also filter rust versions that don't match LLVM_COMPAT in the non-clang path; this is fine.
 RUST_NEEDS_LLVM=1
-
-# If not building with clang we need at least rust 1.76
-RUST_MIN_VER=1.82.0
+RUST_MIN_VER=1.90.0
 
 PYTHON_COMPAT=( python3_{12..14} )
 PYTHON_REQ_USE="ncurses,sqlite,ssl"
 
+# Information about the bundled wasi toolchain from
+# https://github.com/WebAssembly/wasi-sdk/
+WASI_SDK_VER=34.0
+WASI_SDK_LLVM_VER=23
+
 # Convert the ebuild version to the upstream Mozilla version
 MOZ_PV="${PV/_p*}esr"
 
-# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-15.0/projects/firefox/config#L21
-# and https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-15.0/projects/browser/config#L120
-TOR_PV="15.0.21"
+# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-16.0/projects/firefox/config#L21
+# and https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-16.0/projects/browser/config#L90
+TOR_PV="16.0.3"
 TOR_TAG="${TOR_PV%.*}-1-build2"
-NOSCRIPT_VERSION="13.6.32.1984"
+NOSCRIPT_VERSION="13.6.39.1984"
 
-inherit check-reqs desktop flag-o-matic linux-info llvm-r1 multiprocessing \
-	pax-utils python-any-r1 rust toolchain-funcs xdg
+inherit check-reqs desktop flag-o-matic linux-info llvm-r2 multiprocessing \
+	optfeature pax-utils python-any-r1 rust toolchain-funcs xdg
 
 TOR_SRC_BASE_URI="https://dist.torproject.org/torbrowser/${TOR_PV}"
 TOR_SRC_ARCHIVE_URI="https://archive.torproject.org/tor-package-archive/torbrowser/${TOR_PV}"
@@ -43,6 +46,10 @@ SRC_URI="
 	${TOR_SRC_BASE_URI}/tor-browser-linux-x86_64-${TOR_PV}.tar.xz
 	${TOR_SRC_ARCHIVE_URI}/tor-browser-linux-x86_64-${TOR_PV}.tar.xz
 	https://dist.torproject.org/torbrowser/noscript/noscript-${NOSCRIPT_VERSION}.xpi
+	wasm-sandbox? (
+		amd64? ( https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK_VER}/wasi-sdk-${WASI_SDK_VER}-x86_64-linux.tar.gz -> wasi-sdk-${WASI_SDK_VER}-x86_64-linux.tar.gz )
+		arm64? ( https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK_VER}/wasi-sdk-${WASI_SDK_VER}-arm64-linux.tar.gz -> wasi-sdk-${WASI_SDK_VER}-arm64-linux.tar.gz )
+	)
 	${PATCH_URIS[@]}"
 
 S="${WORKDIR}/firefox-tor-browser-${MOZ_PV}-${TOR_TAG}"
@@ -52,7 +59,7 @@ KEYWORDS="~amd64"
 
 IUSE="+clang dbus hardened pulseaudio"
 IUSE+=" +system-av1 +system-harfbuzz +system-icu +system-jpeg +system-libevent +system-libvpx"
-IUSE+=" system-pipewire system-png +system-webp wayland +X"
+IUSE+=" system-pipewire system-png +system-webp +wasm-sandbox wayland +X"
 
 REQUIRED_USE="|| ( X wayland )
 	wayland? ( dbus )"
@@ -64,6 +71,7 @@ BDEPEND="${PYTHON_DEPS}
 		clang? (
 			llvm-core/lld:${LLVM_SLOT}
 		)
+		wasm-sandbox? ( llvm-core/lld:${LLVM_SLOT} )
 	')
 	app-alternatives/awk
 	app-arch/unzip
@@ -78,8 +86,8 @@ COMMON_DEPEND="
 	>=app-accessibility/at-spi2-core-2.46.0:2
 	dev-libs/glib:2
 	dev-libs/libffi:=
-	>=dev-libs/nss-3.112.5
-	>=dev-libs/nspr-4.36
+	>=dev-libs/nss-3.125.1
+	>=dev-libs/nspr-4.39
 	media-libs/alsa-lib
 	media-libs/fontconfig
 	media-libs/freetype
@@ -92,9 +100,7 @@ COMMON_DEPEND="
 	x11-libs/libdrm
 	x11-libs/pango
 	x11-libs/pixman
-	dbus? (
-		sys-apps/dbus
-	)
+	dbus? ( sys-apps/dbus )
 	pulseaudio? (
 		|| (
 			media-libs/libpulse
@@ -102,19 +108,19 @@ COMMON_DEPEND="
 		)
 	)
 	system-av1? (
-		>=media-libs/dav1d-1.0.0:=
-		>=media-libs/libaom-3.10.0:=
+		>=media-libs/dav1d-1.5.3:=
+		>=media-libs/libaom-3.12.1:=
 	)
 	system-harfbuzz? (
 		>=media-libs/harfbuzz-2.8.1:0=
-		>=media-gfx/graphite2-1.3.13
+		!wasm-sandbox? ( >=media-gfx/graphite2-1.3.13 )
 	)
-	system-icu? ( >=dev-libs/icu-76.1:= )
+	system-icu? ( >=dev-libs/icu-78.1:= )
 	system-jpeg? ( >=media-libs/libjpeg-turbo-1.2.1:= )
 	system-libevent? ( >=dev-libs/libevent-2.1.12:0=[threads(+)] )
 	system-libvpx? ( >=media-libs/libvpx-1.8.2:0=[postproc] )
-	system-pipewire? ( >=media-video/pipewire-1.4.7-r2:= )
-	system-png? ( >=media-libs/libpng-1.6.58:0=[apng] )
+	system-pipewire? ( >=media-video/pipewire-1.6.8:= )
+	system-png? ( >=media-libs/libpng-1.6.45:0=[apng] )
 	system-webp? ( >=media-libs/libwebp-1.1.0:0= )
 	wayland? (
 		>=media-libs/libepoxy-1.5.10-r1
@@ -227,20 +233,46 @@ mozconfig_use_with() {
 }
 
 pkg_pretend() {
-	# Ensure we have enough disk space to compile
-	CHECKREQS_DISK_BUILD="9000M"
+	if [[ ${MERGE_TYPE} != binary ]] ; then
+		# Ensure we have enough disk space to compile
+		if tc-is-lto ; then
+			CHECKREQS_DISK_BUILD="10900M"
+		else
+			CHECKREQS_DISK_BUILD="9700M"
+		fi
 
-	check-reqs_pkg_pretend
+		check-reqs_pkg_pretend
+	fi
 }
 
 pkg_setup() {
+
+	# Get LTO from environment; export after this phase for use in src_configure (etc)
+	use_lto=no
+
 	if [[ ${MERGE_TYPE} != binary ]] ; then
 
+		if tc-is-lto; then
+			use_lto=yes
+			# LTO is handled via configure
+			filter-lto
+		fi
+
+		if [[ ${use_lto} = yes ]]; then
+			# -Werror=lto-type-mismatch -Werror=odr are going to fail with GCC,
+			# bmo#1516758, bgo#942288
+			filter-flags -Werror=lto-type-mismatch -Werror=odr
+		fi
+
 		# Ensure we have enough disk space to compile
-		CHECKREQS_DISK_BUILD="9000M"
+		if [[ ${use_lto} == "yes" ]] ; then
+			CHECKREQS_DISK_BUILD="10900M"
+		else
+			CHECKREQS_DISK_BUILD="9700M"
+		fi
 
 		check-reqs_pkg_setup
-		llvm-r1_pkg_setup
+		llvm-r2_pkg_setup
 		rust_pkg_setup
 		python-any-r1_pkg_setup
 
@@ -267,32 +299,34 @@ pkg_setup() {
 		export LC_ALL=C
 	fi
 
+	export use_lto
+
 	CONFIG_CHECK="~SECCOMP"
 	WARNING_SECCOMP="CONFIG_SECCOMP not set! This system will be unable to play DRM-protected content."
 	linux-info_pkg_setup
 }
 
 src_prepare() {
-	# Workaround for bgo#915651 on musl
+	if [[ ${use_lto} == "yes" ]]; then
+		rm -v "${WORKDIR}"/firefox-patches/*-LTO-Only-enable-LTO-*.patch || die
+	fi
+
+	# Workaround for bgo#915651 and bmo#1988166 on musl
 	if use elibc_glibc ; then
 		rm -v "${WORKDIR}"/firefox-patches/*bgo-748849-RUST_TARGET_override.patch || die
+		rm -v "${WORKDIR}"/firefox-patches/*bgo-967694-musl-prctrl-exception-on-musl.patch || die
 	fi
 
 	eapply "${WORKDIR}/firefox-patches"
 
-	# ICU's subslot change should trigger rebuild on Firefox if it is updated 77->78.
-	if use system-icu && has_version ">=dev-libs/icu-78.1" ; then
-		eapply "${FILESDIR}/firefox-146.0.1-icu78.patch" # bgo#967261
-	fi
+	# Allow user to apply any additional patches without modifying ebuild
+	eapply_user
 
 	# see https://gitlab.torproject.org/tpo/applications/tor-browser/-/issues/44311
 	# see https://codeberg.org/librewolf/source/src/branch/main/patches/moz-configure.patch
 	sed -i \
 		-e "/\"MOZ_APP_PROFILE\",/a \ \ \ \ default=\"torproject/torbrowser\"," \
 		"${S}"/toolkit/moz.configure || die
-
-	# Allow user to apply any additional patches without modifing ebuild
-	eapply_user
 
 	# Make cargo respect MAKEOPTS
 	export CARGO_BUILD_JOBS="$(makeopts_jobs)"
@@ -302,8 +336,24 @@ src_prepare() {
 		if use amd64 ; then
 			export RUST_TARGET="x86_64-unknown-linux-musl"
 		else
-			die "Unsupported architecture ${CHOST}"
+			die "Unknown chost"
 		fi
+	fi
+
+	# Pre-built wasm-sandbox path manipulation.
+	if use wasm-sandbox ; then
+		if use amd64 ; then
+			export wasi_arch="x86_64"
+		else
+			die "wasm-sandbox enabled on unknown/unsupported arch!"
+		fi
+
+		sed -i \
+			-e "s:%%PORTAGE_WORKDIR%%:${WORKDIR}:" \
+			-e "s:%%WASI_ARCH%%:${wasi_arch}:" \
+			-e "s:%%WASI_SDK_VER%%:${WASI_SDK_VER}:" \
+			-e "s:%%WASI_SDK_LLVM_VER%%:${WASI_SDK_LLVM_VER}:" \
+			toolkit/moz.configure || die "Failed to update wasi-related paths."
 	fi
 
 	# Respect MAKEOPTS
@@ -331,8 +381,6 @@ src_prepare() {
 
 	# Clear checksums from cargo crates we've manually patched.
 	# moz_clear_vendor_checksums xyz
-	# glslopt: bgo#969412
-	moz_clear_vendor_checksums glslopt
 
 	# Changing the value for FILES_PER_UNIFIED_FILE may not work, see #905431
 	if [[ -n ${FILES_PER_UNIFIED_FILE} ]]; then
@@ -433,6 +481,7 @@ src_configure() {
 	mozconfig_add_options_ac '' --enable-project=browser
 
 	# Set Gentoo defaults
+	# remove --enable-official-branding
 	mozconfig_add_options_ac 'Gentoo default' \
 		--allow-addon-sideload \
 		--disable-cargo-incremental \
@@ -467,6 +516,9 @@ src_configure() {
 		--with-toolchain-prefix="${CHOST}-" \
 		--with-unsigned-addon-scopes=app,system
 
+	mozconfig_add_options_ac '' --enable-rust-simd
+	mozconfig_add_options_ac '' --enable-sandbox
+
 	einfo "Building without Mozilla API key ..."
 
 	mozconfig_use_with system-av1
@@ -486,6 +538,7 @@ src_configure() {
 
 	if use hardened ; then
 		mozconfig_add_options_ac "+hardened" --enable-hardening
+		mozconfig_add_options_ac "+hardened stl" --enable-stl-hardening
 		append-ldflags "-Wl,-z,relro -Wl,-z,now"
 
 		# Increase the FORTIFY_SOURCE value, #910071.
@@ -508,23 +561,16 @@ src_configure() {
 		mozconfig_add_options_ac '+x11' --enable-default-toolkit=cairo-gtk3-x11-only
 	fi
 
-	# LTO is handled via configure.
-	# -Werror=lto-type-mismatch -Werror=odr are going to fail with GCC,
-	# bmo#1516758, bgo#942288
-	filter-lto
-	filter-flags -Werror=lto-type-mismatch -Werror=odr
-
 	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/issues/40745
 	export MOZ_APP_BASENAME="TorBrowser"
 
-	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-15.0/projects/firefox/build#L104
+	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-16.0/projects/firefox/build#L121
 	mozconfig_add_options_ac 'torbrowser' \
 		--with-base-browser-version=${TOR_PV} \
 		--enable-update-channel=release \
-		--with-branding=browser/branding/tb-release \
-		--without-wasm-sandboxed-libraries
+		--with-branding=browser/branding/tb-release
 
-	# see https://gitlab.torproject.org/tpo/applications/tor-browser/-/blob/tor-browser-140.4.0esr-15.0-1/browser/config/mozconfigs/tor-browser
+	# see https://gitlab.torproject.org/tpo/applications/tor-browser/-/blob/tor-browser-153.6.0esr-16.0-1/browser/config/mozconfigs/tor-browser
 	# with-user-appdir is not honored but set it here anyway
 	export MOZ_APP_REMOTINGNAME="Tor Browser"
 	mozconfig_add_options_ac 'torbrowser' \
@@ -532,8 +578,7 @@ src_configure() {
 		--with-user-appdir=.torproject \
 		--with-distribution-id=org.torproject
 
-	# see https://gitlab.torproject.org/tpo/applications/tor-browser/-/blob/tor-browser-140.4.0esr-15.0-1/browser/config/mozconfigs/base-browser
-	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-15.0/projects/firefox/mozconfig#L82
+	# see https://gitlab.torproject.org/tpo/applications/tor-browser/-/blob/tor-browser-153.6.0esr-16.0-1/browser/config/mozconfigs/base-browser
 	export MOZILLA_OFFICIAL=1
 	mozconfig_add_options_ac 'torbrowser' \
 		--enable-optimize \
@@ -548,30 +593,65 @@ src_configure() {
 		--disable-webrtc \
 		--disable-parental-controls \
 		--enable-proxy-bypass-protection \
+		--disable-proxy-direct-failover \
 		--disable-system-policies \
+		--disable-system-preferences \
 		--disable-backgroundtasks \
 		MOZ_TELEMETRY_REPORTING= \
-		--disable-legacy-profile-creation \
-		--without-wasm-sandboxed-libraries
+		--disable-legacy-profile-creation
 
-	# Avoid auto-magic on linker
-	if use clang ; then
-		# lld is upstream's default
-		if tc-ld-is-mold ; then
-			mozconfig_add_options_ac "using ld=mold due to system selection" --enable-linker=mold
-		else
-			mozconfig_add_options_ac "forcing ld=lld due to USE=clang" --enable-linker=lld
-		fi
+	# wasm-sandbox
+	# Since graphite2 is one of the sandboxed libraries, system-graphite2 obviously can't work with +wasm-sandbox.
+	if use wasm-sandbox ; then
+		mozconfig_add_options_ac '+wasm-sandbox' --with-wasi-sysroot="${WORKDIR}/wasi-sdk-${WASI_SDK_VER}-${wasi_arch}-linux/share/wasi-sysroot/"
 	else
-		if tc-ld-is-mold ; then
-			mozconfig_add_options_ac "using ld=mold due to system selection" --enable-linker=mold
+		mozconfig_add_options_ac 'no wasm-sandbox' --without-wasm-sandboxed-libraries
+		mozconfig_use_with system-harfbuzz system-graphite2
+	fi
+
+	mozconfig_add_options_ac '-jpegxl' --disable-jxl
+
+	if [[ ${use_lto} == "yes" ]] ; then
+		if use clang ; then
+			# Upstream only supports lld or mold when using clang.
+			if tc-ld-is-mold ; then
+				# mold expects the -flto line from *FLAGS configuration, bgo#923119
+				append-ldflags "-flto=thin"
+				mozconfig_add_options_ac "using ld=mold due to system selection" --enable-linker=mold
+			else
+				mozconfig_add_options_ac "forcing ld=lld due to USE=clang and USE=lto" --enable-linker=lld
+			fi
+
+			mozconfig_add_options_ac '+lto' --enable-lto=cross
+
 		else
-			mozconfig_add_options_ac "linker is set to bfd due to USE=-clang" --enable-linker=bfd
+			# ThinLTO is currently broken, see bmo#1644409.
+			# mold does not support gcc+lto combination.
+			mozconfig_add_options_ac '+lto' --enable-lto=full
+			mozconfig_add_options_ac "linker is set to bfd" --enable-linker=bfd
+		fi
+
+	else
+		# Avoid auto-magic on linker
+		if use clang ; then
+			# lld is upstream's default
+			if tc-ld-is-mold ; then
+				mozconfig_add_options_ac "using ld=mold due to system selection" --enable-linker=mold
+			else
+				mozconfig_add_options_ac "forcing ld=lld due to USE=clang" --enable-linker=lld
+			fi
+
+		else
+			if tc-ld-is-mold ; then
+				mozconfig_add_options_ac "using ld=mold due to system selection" --enable-linker=mold
+			else
+				mozconfig_add_options_ac "linker is set to bfd due to USE=-clang" --enable-linker=bfd
+			fi
 		fi
 	fi
 
+	mozconfig_add_options_ac 'Gentoo default' --disable-real-time-tracing
 	mozconfig_add_options_ac 'Gentoo default' --disable-debug-symbols
-	mozconfig_add_options_ac 'Gentoo defaults' --disable-real-time-tracing
 
 	if is-flag '-O0' ; then
 		mozconfig_add_options_ac "from CFLAGS" --enable-optimize=-O0
@@ -670,10 +750,20 @@ src_configure() {
 }
 
 src_compile() {
+	if [[ ${use_lto} == "yes" ]] && tc-ld-is-mold ; then
+		# increase ulimit with mold+lto, bugs #892641, #907485
+		if ! ulimit -n 16384 1>/dev/null 2>&1 ; then
+			ewarn "Unable to modify ulimits - building with mold+lto might fail due to low ulimit -n resources."
+			ewarn "Please see bugs #892641 & #907485."
+		else
+			ulimit -n 16384
+		fi
+	fi
+
 	./mach build --verbose || die
 
 	# FIXME: add locale support
-	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-15.0/projects/firefox/build#L112
+	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-16.0/projects/firefox/build#L121
 	./mach build stage-package || die
 }
 
@@ -729,11 +819,11 @@ src_install() {
 	done
 
 	# Install menu
-	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-15.0/projects/browser/RelativeLink/start-browser.desktop
+	# see https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-16.0/projects/browser/RelativeLink/start-browser.desktop
 	domenu "${FILESDIR}"/torbrowser.desktop
 
 	# Install wrapper
-	# see: https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-15.0/projects/browser/RelativeLink/start-browser
+	# see: https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-16.0/projects/browser/RelativeLink/start-browser
 	# see: https://github.com/Whonix/anon-ws-disable-stacked-tor/blob/master/usr/libexec/anon-ws-disable-stacked-tor/torbrowser.sh
 	rm "${ED}"/usr/bin/torbrowser || die # symlink to /usr/lib64/torbrowser/torbrowser
 
@@ -767,7 +857,7 @@ src_install() {
 	rm "${ED}"${MOZILLA_FIVE_HOME}/torbrowser-bin || die
 	dosym torbrowser ${MOZILLA_FIVE_HOME}/torbrowser-bin
 
-	# https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-14.5/projects/browser/build#L71
+	# https://gitlab.torproject.org/tpo/applications/tor-browser-build/-/blob/maint-16.0/projects/browser/build#L71
 	insinto ${MOZILLA_FIVE_HOME}/browser/extensions
 	newins "${DISTDIR}/noscript-${NOSCRIPT_VERSION}.xpi" {73a6fe31-595d-460b-a920-fcc0f8843232}.xpi
 
@@ -782,6 +872,10 @@ src_install() {
 
 pkg_postinst() {
 	xdg_pkg_postinst
+
+	optfeature_header "Optional programs for extra features:"
+	optfeature "desktop notifications" x11-libs/libnotify
+	optfeature "fallback mouse cursor theme e.g. on WMs" gnome-base/gsettings-desktop-schemas
 
 	if [[ -z "${REPLACING_VERSIONS}" ]] ; then
 		ewarn "This Tor Browser build is _NOT_ recommended by Tor upstream but uses"
