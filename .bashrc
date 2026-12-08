@@ -56,6 +56,12 @@ if [[ "${-/i}" != "${-}" ]]; then
 	chmod -R 700 ${SCREENDIR}		2>/dev/null
 fi
 
+########################################
+
+if [[ -f ${HOME}/.bashrc.custom ]]; then
+	source ${HOME}/.bashrc.custom
+fi
+
 ################################################################################
 # variables
 ################################################################################
@@ -138,6 +144,7 @@ export CDPATH+=":/.g/_data/zactive"
 export PATH="${HOME}"
 export PATH+=":${HOME}/commands"
 export PATH+=":${HOME}/scripts"
+export PATH+=":${HOME}/.local/bin"
 if [[ "${UNAME}" == "Darwin" ]]; then
 	export PATH+=":/opt/local/libexec/gnubin"
 	export PATH+=":/opt/local/bin"
@@ -4163,26 +4170,36 @@ function ports {
 
 ########################################
 
+alias artint="prompt -z -a"
 function prompt {
 	if [[ ${1} == -z ]]; then
 		shift
 		declare CMD="bash --login --noprofile --norc -o vi"
+		if [[ ${1} == -a ]]; then
+			shift
+			export HOME="/.g/_data/_systems/artint"
+			export PATH+=":${HOME}/.local/bin"
+			cd ${HOME}
+		fi
 		if [[ -n "${@}" ]]; then
 			CMD=
 		fi
 		/usr/bin/env -i \
 			PROMPT_DIRTRIM="1" \
-			PS1="------------------------------\nENV(\u@\h \w)\\$ " \
+			PS1="--------------------------------------------------------------------------------\nENV(\u@\h \w)\\$ " \
+			\
 			${USER+USER="${USER}"} \
 			${HOME+HOME="${HOME}"} \
 			${TERM+TERM="${TERM}"} \
 			${LANG+LANG="${LANG}"} \
-			${LC_ALL+LC_ALL="${LANG}"} \
+			${LC_ALL+LC_ALL="${LC_ALL}"} \
+			${LC_COLLATE+LC_COLLATE="${LC_COLLATE}"} \
+			\
 			${HISTFILE+HISTFILE="${HISTFILE}"} \
 			${HISTSIZE+HISTSIZE="${HISTSIZE}"} \
 			${HISTFILESIZE+HISTFILESIZE="${HISTFILESIZE}"} \
 			${HISTTIMEFORMAT+HISTTIMEFORMAT="${HISTTIMEFORMAT}"} \
-			${EMERGE_DEFAULT_OPTS+EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS}"} \
+			\
 			${CARCH+CARCH="${CARCH}"} \
 			${CHOST+CHOST="${CHOST}"} \
 			${CFLAGS+CFLAGS="${CFLAGS}"} \
@@ -4190,10 +4207,17 @@ function prompt {
 			${LDFLAGS+LDFLAGS="${LDFLAGS}"} \
 			${MAKEFLAGS+MAKEFLAGS="${MAKEFLAGS}"} \
 			${CCACHE_DIR+CCACHE_DIR="${CCACHE_DIR}"} \
+			\
 			${PATH+PATH="${PATH}"} \
+			${PAGER+PAGER="${PAGER}"} \
+			${EDITOR+EDITOR="${EDITOR}"} \
+			${VISUAL+VISUAL="${VISUAL}"} \
+			\
 			${CYGWIN+CYGWIN="${CYGWIN}"} \
 			${CYGWIN_ROOT+CYGWIN_ROOT="${CYGWIN_ROOT}"} \
+			${EMERGE_DEFAULT_OPTS+EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS}"} \
 			${I_KNOW_WHAT_I_AM_DOING+I_KNOW_WHAT_I_AM_DOING="${I_KNOW_WHAT_I_AM_DOING}"} \
+			\
 			${CMD} "${@}"
 		return ${?}
 	fi
