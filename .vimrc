@@ -51,6 +51,7 @@ highlight foldcolumn guibg=darkblue ctermbg=darkblue guifg=darkcyan ctermfg=dark
 
 set noautowrite
 set noautowriteall
+set nomodelinestrict
 set nopaste
 set noruler
 set noshowmode
