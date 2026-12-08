@@ -366,7 +366,7 @@ export GIT_CMT="${GIT} commit --verbose"	; alias git-commit="${GIT_CMT}"
 export GIT_STS="${GIT} status"			; alias git-status="${GIT_STS}"
 export GIT_SVN="${GIT} svn"			; alias git-svn="${GIT_SVN}"
 
-export DIFF_OPTS="-u -U10"
+export DIFF_OPTS="-u -U10"			; alias diff="diff ${DIFF_OPTS}"
 export GIT_DIF="--find-renames --full-index --summary --stat=128,128"
 export GIT_FMT="${GIT_DIF} --pretty=fuller --date=iso --decorate"
 export GIT_PAT="${GIT_DIF} --attach --binary --keep-subject"
