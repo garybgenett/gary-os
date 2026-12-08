@@ -37,7 +37,8 @@ fi
 
 ########################################
 
-for I in {0..5}; do
+#>>>for I in {0..5}; do
+for I in 0; do
 	if [[ ${QIFC} == off ]]; then
 		ip link set dev qemu${I} down
 		brctl delbr qemu${I}
