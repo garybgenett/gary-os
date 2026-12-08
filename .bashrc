@@ -36,14 +36,6 @@ complete -d -o dirnames cd
 
 ########################################
 
-if [[ "${-/i}" != "${-}" ]] &&
-   [[ -x /usr/bin/fortune ]]; then
-	echo -en "\n"
-	fortune -ac all
-fi
-
-########################################
-
 export HOME="$(realpath ${HOME})"
 
 if [[ "${-/i}" != "${-}" ]]; then
@@ -60,6 +52,14 @@ fi
 
 if [[ -f ${HOME}/.bashrc.custom ]]; then
 	source ${HOME}/.bashrc.custom
+fi
+
+########################################
+
+if [[ "${-/i}" != "${-}" ]] &&
+   [[ -x /usr/bin/fortune ]]; then
+	echo -en "\n"
+	fortune -ac all
 fi
 
 ################################################################################
