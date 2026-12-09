@@ -4013,12 +4013,20 @@ function mount-zfs {
 				if [[ $(${Z_DAT} mounted ${ZPOOL}) == no ]]; then
 					${Z_MOUNT} "${@}" ${ZPOOL}			|| return 1
 				fi
-				for FILE in $(${Z_LIST_ALL/-t all/-t filesystem} ${ZPOOL} | ${GREP} -v "^${ZPOOL}$"); do
-					echo -en "- Mounting Dataset... ${FILE}\n"
-					${Z_MOUNT} ${FILE}				|| return 1
-				done
-				zfs_pool_info						|| return 1
 			fi
+			for FILE in $(${Z_LIST_ALL/-t all/-t filesystem} ${ZPOOL} | ${GREP} -v "^${ZPOOL}$"); do
+				if [[ $(${Z_DAT} mounted ${FILE}) == no ]]; then
+					if [[ $(${Z_DAT} mountpoint ${FILE}) != legacy ]]; then
+						echo -en "- Mounting Dataset... ${FILE}\n"
+						${Z_MOUNT} ${FILE}			#>>> || return 1
+					else
+						echo -en "- Skipping Dataset... ${FILE}\n"
+					fi
+				else
+					echo -en "- Already Mounted... ${FILE}\n"
+				fi
+			done
+			zfs_pool_info							|| return 1
 			return 0
 		}
 		function zfs_mount_member {
