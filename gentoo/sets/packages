@@ -382,8 +382,11 @@ net-vpn/tor
 sci-calculators/qalculate-gtk
 
 app-containers/docker
+app-containers/docker-buildx
 app-containers/docker-cli
+app-containers/docker-compose
 app-containers/lxc
+app-containers/runc
 app-emulation/libvirt
 app-emulation/qemu
 app-emulation/qemu-guest-agent
@@ -391,6 +394,7 @@ app-emulation/spice-vdagent
 app-emulation/virt-viewer
 app-emulation/wine-vanilla
 games-emulation/dosbox
+sci-ml/ollama
 
 app-mobilephone/scrcpy
 dev-util/android-tools

@@ -34,6 +34,8 @@ net-wireless/bluez-tools		~amd64		# gentoo required
 ########################################
 # programs
 
+sci-ml/ollama				~amd64		# gentoo required
+
 app-mobilephone/scrcpy			~amd64		# gentoo required
 
 app-admin/keepassxc			~amd64		# gentoo required
@@ -92,6 +94,7 @@ x11-wm/xpra				~amd64		# gentoo required [xpra-6.2.5-r1 / xpra-6.4.4]: https://b
 
 dev-libs/randomx			~amd64		# gentoo required
 dev-libs/supercop			~amd64		# gentoo required
+sci-ml/ggml				~amd64		# gentoo required
 
 ################################################################################
 # end of file
