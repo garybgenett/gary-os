@@ -3411,7 +3411,7 @@ function mount-zfs {
 	declare ZFS_SETUP="${ZFS_SETUP:-false}"
 	declare ZFS_SPLIT="${ZFS_SPLIT:-false}"
 	declare ZFS_ROTATE="${ZFS_ROTATE:-true}"
-	declare ZFS_KILLER="${ZFS_KILLER:-false}"
+	declare ZFS_KILLER="${ZFS_KILLER:-true}"
 	declare ZFS_SNAPSHOTS="${ZFS_SNAPSHOTS:-0}"
 	declare ZFS_PARAM_PRINTF="30"
 	# https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Module%20Parameters.html#zfs-dbgmsg-enable
