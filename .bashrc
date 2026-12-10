@@ -3409,6 +3409,7 @@ function mount-robust {
 function mount-zfs {
 	declare ZFS_TRACE="${ZFS_TRACE:-false}"
 	declare ZFS_SETUP="${ZFS_SETUP:-false}"
+	declare ZFS_SPLIT="${ZFS_SPLIT:-false}"
 	declare ZFS_ROTATE="${ZFS_ROTATE:-true}"
 	declare ZFS_KILLER="${ZFS_KILLER:-false}"
 	declare ZFS_SNAPSHOTS="${ZFS_SNAPSHOTS:-0}"
@@ -3955,7 +3956,10 @@ function mount-zfs {
 			return 0
 		}
 		function zfs_unmount_member {
-			if [[ ${ZDIDS[0]} == ${ZDVID} ]]; then
+			if {
+				! ${ZFS_SPLIT} &&
+				[[ ${ZDIDS[0]} == ${ZDVID} ]];
+			}; then
 				zfs_unmount_pool					|| return 1
 			elif [[ ${ZSTAT} != online ]]; then
 				echo -en "- Inactive Member... ${DEV}\n"
